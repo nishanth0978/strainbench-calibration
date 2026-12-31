@@ -1,0 +1,76 @@
+Linux x86_64, Python 3.12.16
+$ python -B -m unittest discover -s tests -v
+test_chooses_linear_when_validation_error_is_at_roundoff (test_calibration.FitTests.test_chooses_linear_when_validation_error_is_at_roundoff) ... ok
+test_constant_reference_force_cannot_gain_a_slope_from_roundoff (test_calibration.FitTests.test_constant_reference_force_cannot_gain_a_slope_from_roundoff) ... ok
+test_exact_linear_calibration_handles_negative_slope_and_signal_offset (test_calibration.FitTests.test_exact_linear_calibration_handles_negative_slope_and_signal_offset) ... ok
+test_large_tare_offset_preserves_a_resolved_calibration_slope (test_calibration.FitTests.test_large_tare_offset_preserves_a_resolved_calibration_slope) ... ok
+test_rank_deficient_quadratic_uses_linear_baseline (test_calibration.FitTests.test_rank_deficient_quadratic_uses_linear_baseline) ... ok
+test_rejects_turning_curve (test_calibration.FitTests.test_rejects_turning_curve) ... ok
+test_selects_exact_monotone_quadratic (test_calibration.FitTests.test_selects_exact_monotone_quadratic) ... ok
+test_flags_seeded_outlier_without_removing_it_from_development_fit (test_calibration.ValidationTests.test_flags_seeded_outlier_without_removing_it_from_development_fit) ... ok
+test_group_holdout_changes_test_error_without_touching_fit_and_selection (test_calibration.ValidationTests.test_group_holdout_changes_test_error_without_touching_fit_and_selection) ... ok
+test_held_out_range_is_reported_without_refit (test_calibration.ValidationTests.test_held_out_range_is_reported_without_refit) ... ok
+test_outlier_is_flagged_with_zero_mad (test_calibration.ValidationTests.test_outlier_is_flagged_with_zero_mad) ... ok
+test_rolling_folds_keep_entire_trials_in_time_order (test_calibration.ValidationTests.test_rolling_folds_keep_entire_trials_in_time_order) ... ok
+test_time_split_requires_complete_disjoint_windows (test_calibration.ValidationTests.test_time_split_requires_complete_disjoint_windows) ... ok
+test_absent_test_trials_fail_with_clear_message (test_cli.CliTests.test_absent_test_trials_fail_with_clear_message) ... ok
+test_demo_is_reproducible_and_has_known_truth (test_cli.CliTests.test_demo_is_reproducible_and_has_known_truth) ... ok
+test_malformed_csv_fails_at_line (test_cli.CliTests.test_malformed_csv_fails_at_line) ... ok
+test_real_entry_point_replays_generated_csv_without_overwriting_it (test_cli.CliTests.test_real_entry_point_replays_generated_csv_without_overwriting_it) ... ok
+test_temporal_demo_reports_why_early_outlier_was_not_scored (test_cli.CliTests.test_temporal_demo_reports_why_early_outlier_was_not_scored) ... ok
+test_bootstrap_rejects_work_over_budget (test_uncertainty.UncertaintyTests.test_bootstrap_rejects_work_over_budget) ... ok
+test_displacement_resolution_has_analytic_reciprocal_quantiles (test_uncertainty.UncertaintyTests.test_displacement_resolution_has_analytic_reciprocal_quantiles) ... ok
+test_draws_are_reproducible (test_uncertainty.UncertaintyTests.test_draws_are_reproducible) ... ok
+test_exact_force_and_si_stiffness_with_zero_resolution (test_uncertainty.UncertaintyTests.test_exact_force_and_si_stiffness_with_zero_resolution) ... ok
+test_interval_report_names_its_conditions_and_exclusions (test_uncertainty.UncertaintyTests.test_interval_report_names_its_conditions_and_exclusions) ... ok
+test_prevents_extrapolation_across_full_resolution_interval (test_uncertainty.UncertaintyTests.test_prevents_extrapolation_across_full_resolution_interval) ... ok
+test_rejects_displacement_uncertainty_reaching_zero (test_uncertainty.UncertaintyTests.test_rejects_displacement_uncertainty_reaching_zero) ... ok
+test_rejects_query_with_few_bootstrap_trials_covering_it (test_uncertainty.UncertaintyTests.test_rejects_query_with_few_bootstrap_trials_covering_it) ... ok
+test_trial_bootstrap_preserves_shared_offsets (test_uncertainty.UncertaintyTests.test_trial_bootstrap_preserves_shared_offsets) ... ok
+test_uniform_rounding_has_analytic_force_distribution (test_uncertainty.UncertaintyTests.test_uniform_rounding_has_analytic_force_distribution) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 3.035s
+
+OK
+
+
+Linux x86_64, Python 3.13.5
+$ python -B -m unittest discover -s tests -v
+test_chooses_linear_when_validation_error_is_at_roundoff (test_calibration.FitTests.test_chooses_linear_when_validation_error_is_at_roundoff) ... ok
+test_constant_reference_force_cannot_gain_a_slope_from_roundoff (test_calibration.FitTests.test_constant_reference_force_cannot_gain_a_slope_from_roundoff) ... ok
+test_exact_linear_calibration_handles_negative_slope_and_signal_offset (test_calibration.FitTests.test_exact_linear_calibration_handles_negative_slope_and_signal_offset) ... ok
+test_large_tare_offset_preserves_a_resolved_calibration_slope (test_calibration.FitTests.test_large_tare_offset_preserves_a_resolved_calibration_slope) ... ok
+test_rank_deficient_quadratic_uses_linear_baseline (test_calibration.FitTests.test_rank_deficient_quadratic_uses_linear_baseline) ... ok
+test_rejects_turning_curve (test_calibration.FitTests.test_rejects_turning_curve) ... ok
+test_selects_exact_monotone_quadratic (test_calibration.FitTests.test_selects_exact_monotone_quadratic) ... ok
+test_flags_seeded_outlier_without_removing_it_from_development_fit (test_calibration.ValidationTests.test_flags_seeded_outlier_without_removing_it_from_development_fit) ... ok
+test_group_holdout_changes_test_error_without_touching_fit_and_selection (test_calibration.ValidationTests.test_group_holdout_changes_test_error_without_touching_fit_and_selection) ... ok
+test_held_out_range_is_reported_without_refit (test_calibration.ValidationTests.test_held_out_range_is_reported_without_refit) ... ok
+test_outlier_is_flagged_with_zero_mad (test_calibration.ValidationTests.test_outlier_is_flagged_with_zero_mad) ... ok
+test_rolling_folds_keep_entire_trials_in_time_order (test_calibration.ValidationTests.test_rolling_folds_keep_entire_trials_in_time_order) ... ok
+test_time_split_requires_complete_disjoint_windows (test_calibration.ValidationTests.test_time_split_requires_complete_disjoint_windows) ... ok
+test_absent_test_trials_fail_with_clear_message (test_cli.CliTests.test_absent_test_trials_fail_with_clear_message) ... ok
+test_demo_is_reproducible_and_has_known_truth (test_cli.CliTests.test_demo_is_reproducible_and_has_known_truth) ... ok
+test_malformed_csv_fails_at_line (test_cli.CliTests.test_malformed_csv_fails_at_line) ... ok
+test_real_entry_point_replays_generated_csv_without_overwriting_it (test_cli.CliTests.test_real_entry_point_replays_generated_csv_without_overwriting_it) ... ok
+test_temporal_demo_reports_why_early_outlier_was_not_scored (test_cli.CliTests.test_temporal_demo_reports_why_early_outlier_was_not_scored) ... ok
+test_bootstrap_rejects_work_over_budget (test_uncertainty.UncertaintyTests.test_bootstrap_rejects_work_over_budget) ... ok
+test_displacement_resolution_has_analytic_reciprocal_quantiles (test_uncertainty.UncertaintyTests.test_displacement_resolution_has_analytic_reciprocal_quantiles) ... ok
+test_draws_are_reproducible (test_uncertainty.UncertaintyTests.test_draws_are_reproducible) ... ok
+test_exact_force_and_si_stiffness_with_zero_resolution (test_uncertainty.UncertaintyTests.test_exact_force_and_si_stiffness_with_zero_resolution) ... ok
+test_interval_report_names_its_conditions_and_exclusions (test_uncertainty.UncertaintyTests.test_interval_report_names_its_conditions_and_exclusions) ... ok
+test_prevents_extrapolation_across_full_resolution_interval (test_uncertainty.UncertaintyTests.test_prevents_extrapolation_across_full_resolution_interval) ... ok
+test_rejects_displacement_uncertainty_reaching_zero (test_uncertainty.UncertaintyTests.test_rejects_displacement_uncertainty_reaching_zero) ... ok
+test_rejects_query_with_few_bootstrap_trials_covering_it (test_uncertainty.UncertaintyTests.test_rejects_query_with_few_bootstrap_trials_covering_it) ... ok
+test_trial_bootstrap_preserves_shared_offsets (test_uncertainty.UncertaintyTests.test_trial_bootstrap_preserves_shared_offsets) ... ok
+test_uniform_rounding_has_analytic_force_distribution (test_uncertainty.UncertaintyTests.test_uniform_rounding_has_analytic_force_distribution) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 2.625s
+
+OK
+
+Curved group and linear time demos replayed.
+Curved synthetic CSV analysis matched demo model, calibration and uncertainty fields.
+GitHub Actions and Windows await execution.

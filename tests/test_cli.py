@@ -1,0 +1,82 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from strainbench.data import read_csv
+
+
+def cli(*args):
+    return subprocess.run(
+        [sys.executable, "-B", "-m", "strainbench", *map(str, args)],
+        capture_output=True, text=True, encoding="utf-8", check=False,
+    )
+
+
+class CliTests(unittest.TestCase):
+    def test_demo_is_reproducible_and_has_known_truth(self):
+        first = cli("demo", "--format", "json")
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertEqual(first.stdout, cli("demo", "--format", "json").stdout)
+        report = json.loads(first.stdout)
+        self.assertEqual(report["calibration"]["selected_model"], "quadratic")
+        self.assertEqual(report["uncertainty"]["bootstrap"]["accepted"], 600)
+        self.assertIn("synthetic", report["data_origin"])
+        interval = report["uncertainty"]["scenarios_by_resolution_multiplier"]["1"]["stiffness"]["interval_95"]
+        truth = report["synthetic_truth"]["spring_stiffness_n_per_m"]
+        self.assertLessEqual(interval[0], truth)
+        self.assertGreaterEqual(interval[1], truth)
+
+    def test_real_entry_point_replays_generated_csv_without_overwriting_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "calibration data.csv"
+            demo = cli("demo", "--write-csv", path, "--format", "json")
+            self.assertEqual(demo.returncode, 0, demo.stderr)
+            before = path.read_bytes()
+            self.assertEqual(len(read_csv(path)), 108)
+            report = json.loads(demo.stdout)
+            result = cli(
+                "analyze", path, "--data-kind", "synthetic", "--signal-mv", "2.8",
+                "--signal-resolution-mv", "0.02", "--deflection-mm", "42.6",
+                "--deflection-resolution-mm", "0.2", "--sensitivity", "--format", "json",
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            replay = json.loads(result.stdout)
+            for key in ("model", "calibration", "uncertainty"):
+                self.assertEqual(report[key], replay[key])
+            self.assertIsNone(replay["synthetic_truth"])
+            conflict = cli("demo", "--write-csv", path, "--draws", 100)
+            self.assertEqual(conflict.returncode, 2)
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_temporal_demo_reports_why_early_outlier_was_not_scored(self):
+        result = cli("demo", "--case", "linear", "--split", "time", "--draws", 100)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("**Linear**", result.stdout)
+        self.assertIn("outside the validation folds", result.stdout)
+
+    def test_malformed_csv_fails_at_line(self):
+        examples = [
+            ("trial,signal_mv,reference_force_n\nt1,nan,2", "CSV line 2"),
+            ("trial,signal_mv,reference_force_n\nt1,2,3,4", "CSV line 2"),
+            ("trial,signal_mv,reference_force_n\nt1,2", "CSV line 2"),
+            ('trial,signal_mv,reference_force_n\n"t1,2,3', "CSV near line"),
+            ("trial,signal_mv,reference_force_n,trial\nt1,2,3,t1", "headers"),
+            ("trial,signal_mv,reference_force_n\n" + "a" * 129 + ",2,3", "printable characters"),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bad.csv"
+            for data, message in examples:
+                with self.subTest(data=data):
+                    path.write_text(data, encoding="utf-8-sig")
+                    error = cli("analyze", path, "--signal-mv", 2, "--signal-resolution-mv", 0)
+                    self.assertEqual(error.returncode, 2)
+                    self.assertIn(message, error.stderr)
+                    self.assertEqual(error.stdout, "")
+
+    def test_absent_test_trials_fail_with_clear_message(self):
+        result = cli("demo", "--test-trials", 0)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("at least one final test trial", result.stderr)
