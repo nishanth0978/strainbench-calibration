@@ -104,9 +104,11 @@ def main() -> None:
         rendered = json.dumps(report, indent=2, ensure_ascii=True, allow_nan=False)
     else:
         rendered = markdown(report)
-    sys.stdout.reconfigure(encoding="utf-8")
     print(rendered)
 
 
 if __name__ == "__main__":
+    # Reports and diagnostics both contain symbols outside legacy Windows code pages.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace")
     main()
