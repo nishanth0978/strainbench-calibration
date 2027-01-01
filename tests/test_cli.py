@@ -1,12 +1,17 @@
+import contextlib
+import io
 import json
 import os
+import re
+import runpy
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from strainbench.data import read_csv
+from strainbench.data import Reading, read_csv, write_csv
 
 
 def cli(*args):
@@ -68,6 +73,46 @@ class CliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("**Linear**", result.stdout)
         self.assertIn("outside the validation folds", result.stdout)
+
+    def test_model_and_range_diagnostic_preserve_large_signal_offsets(self):
+        tare = 1_000_000_000.0
+        rows = [Reading(f"trial-{trial}", tare + level, 10 + 2 * level, None, 0)
+                for trial in range(6) for level in range(4)]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "tare.csv"
+            write_csv(path, rows)
+            result = cli("analyze", path, "--signal-mv", tare + 2,
+                         "--signal-resolution-mv", 0.02, "--draws", 100)
+            outside = cli("analyze", path, "--signal-mv", tare + 2.99,
+                          "--signal-resolution-mv", 0.04, "--draws", 100)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        domain = re.search(r"Fit domain \[([^,]+), ([^\]]+)\]", result.stdout)
+        basis = re.search(r"signal_mv - \(([^)]+)\)\) / ([^`]+)`", result.stdout)
+        query = re.search(r"^Signal (\S+) mV\.", result.stdout, re.MULTILINE)
+        coefficients = re.search(r"ascending order are \[([^\]]+)\]", result.stdout)
+        for match in (domain, basis, query, coefficients):
+            self.assertIsNotNone(match, result.stdout)
+        self.assertEqual(tuple(map(float, domain.groups())), (tare, tare + 3))
+        self.assertEqual(float(query[1]), tare + 2)
+        center, scale = map(float, basis.groups())
+        intercept, slope = map(float, coefficients[1].split(", "))
+        self.assertAlmostEqual(intercept + slope * ((tare + 2 - center) / scale), 14)
+        self.assertEqual(outside.returncode, 2)
+        intervals = re.findall(r"\[([^,]+), ([^\]]+)\]", outside.stderr)
+        self.assertEqual(len(intervals), 2, outside.stderr)
+        requested, training = [tuple(map(float, endpoints)) for endpoints in intervals]
+        self.assertEqual(training, (tare, tare + 3))
+        self.assertLess(requested[0], training[1])
+        self.assertGreater(requested[1], training[1])
+
+    def test_module_entry_point_allows_redirected_text_streams(self):
+        stdout, stderr = io.StringIO(), io.StringIO()
+        args = ["strainbench", "demo", "--draws", "100", "--format", "json"]
+        with patch.object(sys, "argv", args), contextlib.redirect_stdout(stdout), \
+                contextlib.redirect_stderr(stderr):
+            runpy.run_module("strainbench", run_name="__main__")
+        self.assertEqual(stderr.getvalue(), "")
+        self.assertEqual(json.loads(stdout.getvalue())["calibration"]["selected_model"], "quadratic")
 
     def test_malformed_csv_fails_at_line(self):
         examples = [
