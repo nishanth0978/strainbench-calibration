@@ -12,6 +12,11 @@ def show(value: float | None) -> str:
     return "unavailable" if value is None else f"{value:.7g}"
 
 
+def exact_number(value: float) -> str:
+    """Keep model parameters and inputs usable at large offsets."""
+    return repr(value).removesuffix(".0")
+
+
 def markdown(report: dict) -> str:
     calibration = report["calibration"]
     model = report["model"]
@@ -19,7 +24,7 @@ def markdown(report: dict) -> str:
     diagnostic = calibration["diagnostics"]
     uncertainty = report["uncertainty"]
     boot = uncertainty["bootstrap"]
-    coefficients = ", ".join(show(value) for value in model["coefficients_n"])
+    coefficients = ", ".join(map(exact_number, model["coefficients_n"]))
     lines = [
         "# StrainBench calibration report",
         "",
@@ -54,11 +59,11 @@ def markdown(report: dict) -> str:
         "",
         f"Final test trials — {', '.join(map(escape, calibration['test_trials']))}.",
         "",
-        f"Fit domain [{show(model['signal_range_mv'][0])}, "
-        f"{show(model['signal_range_mv'][1])}] mV.",
+        f"Fit domain [{exact_number(model['signal_range_mv'][0])}, "
+        f"{exact_number(model['signal_range_mv'][1])}] mV.",
         "",
         "The force estimate is a polynomial in "
-        f"`z = (signal_mv - ({show(model['center_mv'])})) / {show(model['scale_mv'])}`. "
+        f"`z = (signal_mv - ({exact_number(model['center_mv'])})) / {exact_number(model['scale_mv'])}`. "
         f"Coefficients in ascending order are [{coefficients}] N.",
         "",
         "## Out-of-fold residual flags",
@@ -79,13 +84,13 @@ def markdown(report: dict) -> str:
     lines += [
         "## Uncertainty at the requested reading",
         "",
-        f"Signal {show(uncertainty['signal_mv'])} mV. "
-        f"Resolution step {show(uncertainty['signal_resolution_mv'])} mV.",
+        f"Signal {exact_number(uncertainty['signal_mv'])} mV. "
+        f"Resolution step {exact_number(uncertainty['signal_resolution_mv'])} mV.",
     ]
     if uncertainty["deflection_mm"] is not None:
         lines += [
-            f"Deflection {show(uncertainty['deflection_mm'])} mm. "
-            f"Resolution step {show(uncertainty['deflection_resolution_mm'])} mm. "
+            f"Deflection {exact_number(uncertainty['deflection_mm'])} mm. "
+            f"Resolution step {exact_number(uncertainty['deflection_resolution_mm'])} mm. "
             "Stiffness uses force divided by deflection in metres.",
         ]
     lines += [

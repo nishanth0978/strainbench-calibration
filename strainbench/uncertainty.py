@@ -44,8 +44,8 @@ def propagate(
     lower, upper = signal - widest_half_signal_step, signal + widest_half_signal_step
     if not model.covers(lower, upper):
         raise ValueError(
-            f"requested signal interval [{lower:.8g}, {upper:.8g}] mV extends outside "
-            f"the development fit range [{model.lower:.8g}, {model.upper:.8g}] mV"
+            f"requested signal interval [{lower!r}, {upper!r}] mV extends outside "
+            f"the development fit range [{model.lower!r}, {model.upper!r}] mV"
         )
 
     if deflection_mm is None and deflection_step_mm is not None:
