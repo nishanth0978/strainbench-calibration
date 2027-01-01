@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -11,11 +12,22 @@ from strainbench.data import read_csv
 def cli(*args):
     return subprocess.run(
         [sys.executable, "-B", "-m", "strainbench", *map(str, args)],
+        # Start the CLI with a Windows-style encoding even on UTF-8 hosts.
+        env={**os.environ, "PYTHONIOENCODING": "cp1252"},
         capture_output=True, text=True, encoding="utf-8", check=False,
     )
 
 
 class CliTests(unittest.TestCase):
+    def test_help_and_argparse_diagnostics_use_utf8(self):
+        help_result = cli("analyze", "--help")
+        self.assertEqual(help_result.returncode, 0, help_result.stderr)
+        self.assertIn("100–5000", help_result.stdout)
+        error = cli("analyze", "unused.csv", "--signal-mv", "nan", "--signal-resolution-mv", 0)
+        self.assertEqual(error.returncode, 2)
+        self.assertIn("must be finite and within ±", error.stderr)
+        self.assertEqual(error.stdout, "")
+
     def test_demo_is_reproducible_and_has_known_truth(self):
         first = cli("demo", "--format", "json")
         self.assertEqual(first.returncode, 0, first.stderr)
